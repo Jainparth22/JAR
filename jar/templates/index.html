@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attrition risk demo</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8884; --accent: #3b6ea8; }
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .note { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+    label { display: flex; flex-direction: column; gap: 4px; }
+    input, select, button { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; }
+    button { grid-column: 1 / -1; background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+    .result { margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+    .big { font-size: 2rem; font-weight: 600; }
+    .error { color: #c0392b; }
+    progress { width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Attrition risk demo</h1>
+  <p class="note">A research demo on <strong>fictional</strong> employee data. It shows associations, not causes,
+    and must not be used to make decisions about real people. Age, gender and marital status are not used.
+    Fields not shown are held at typical values. Nothing you enter is stored.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if result %}
+  <section class="result" aria-live="polite">
+    <div class="big">{{ "%.0f"|format(result.probability * 100) }}% estimated chance of leaving</div>
+    <progress max="1" value="{{ result.probability }}"></progress>
+    <p>{% if result.flagged %}<strong>Above</strong>{% else %}Below{% endif %}
+      the follow-up threshold of {{ "%.0f"|format(result.threshold * 100) }}%.</p>
+    {% if result.raises %}<p><strong>Raises the estimate</strong> (against a typical employee): {{ result.raises|join(", ") }}</p>{% endif %}
+    {% if result.lowers %}<p><strong>Lowers it:</strong> {{ result.lowers|join(", ") }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <form method="post">
+    {% for field in fields %}
+    <label>{{ field.label }}
+      {% if field.options %}
+      <select name="{{ field.name }}">
+        {% for option in field.options %}<option {% if values[field.name] == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+      {% else %}
+      <input type="number" name="{{ field.name }}" min="{{ field.min }}" max="{{ field.max }}" value="{{ values[field.name] }}" required>
+      {% endif %}
+    </label>
+    {% endfor %}
+    <button type="submit">Estimate</button>
+  </form>
+</body>
+</html>
